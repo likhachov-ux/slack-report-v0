@@ -14,14 +14,14 @@ from decimal import Decimal
 
 def read_orders(csv_path):
     """Read the CSV file into a list of row dicts.
-
     Input:  csv_path (str) — path to orders_sample.csv
     Output: list[dict] — one dict per row, keys = column names
-    TODO: use the csv module (see csv.DictReader docs). Mind newline handling
-          when opening the file. Return the list of rows.
-    """
-    # TODO: implement (csv.DictReader)
-    pass
+    """  
+    with open(csv_path, newline='', encoding="utf-8") as csvfile:
+        reader = csv.DictReader(csvfile)
+        rows = list(reader)
+    return rows
+    
 
 
 def validate_rows(rows):
@@ -92,7 +92,10 @@ def format_report(daily, malformed_count):
 def main():
     """Orchestrate the pipeline and print the report to stdout."""
     # TODO: read -> validate -> convert -> count -> aggregate -> format -> print
-    pass
+    #reading file from the csv
+    rows = read_orders('data/orders_sample.csv')
+    #printing the count of rows for check
+    print(len(rows))
 
 
 if __name__ == "__main__":
