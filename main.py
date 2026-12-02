@@ -17,7 +17,7 @@ def read_orders(csv_path):
     Input:  csv_path (str) — path to orders_sample.csv
     Output: list[dict] — one dict per row, keys = column names
     """  
-    with open(csv_path, newline='', encoding="utf-8") as csvfile:
+    with open(csv_path, newline='', encoding='utf-8') as csvfile:
         reader = csv.DictReader(csvfile)
         rows = list(reader)
     return rows
@@ -36,8 +36,14 @@ def validate_rows(rows):
       - created_at: YYYY-MM-DD (4-2-2 digits, '-' at the 5th and 8th chars), non-empty.
     TODO: loop the rows, apply the three checks, set row['Valid'].
     """
-    # TODO: implement your validation rule
-    pass
+    for row in rows:
+        amount_ok = row['amount'].replace('.','').isdigit() and not row['amount'].startswith('.') and not row['amount'].endswith('.') and row['amount'].count('.') <= 1 
+        status_ok = row['status'] == 'paid' or row['status'] =='pending' or row['status'] =='refunded'
+        date_ok = row['created_at'].replace('-','').isdigit() and row['created_at'][4] == '-' and row['created_at'][7] == '-'
+        row['Valid'] = amount_ok and status_ok and date_ok
+    return rows
+
+ 
 
 
 def convert_amounts(rows):
@@ -47,7 +53,7 @@ def convert_amounts(rows):
     Output: list[dict] — valid rows now hold row['amount'] as a Decimal
     TODO: convert only rows where Valid is True (Decimal(...)); leave the rest.
     """
-    # TODO: implement (Decimal)
+    #TODO: implement (Decimal)
     pass
 
 
@@ -58,7 +64,7 @@ def count_malformed(rows):
     Output: int — number of rows where Valid is False
     TODO: count the False flags.
     """
-    # TODO: implement
+    #TODO: implement
     pass
 
 
@@ -71,7 +77,7 @@ def aggregate_daily(rows):
     TODO: filter status == 'paid' AND Valid; group by created_at; count orders
           and sum amounts per day; sort by date. (Think: dict keyed by date.)
     """
-    # TODO: implement (dict grouping)
+    #TODO: implement (dict grouping)
     pass
 
 
@@ -85,18 +91,17 @@ def format_report(daily, malformed_count):
           per-day 'YYYY-MM-DD — N paid orders, $SUM';
           footer 'Skipped malformed rows: N'. Format money to 2 decimals.
     """
-    # TODO: implement
+    #TODO: implement
     pass
 
 
 def main():
     """Orchestrate the pipeline and print the report to stdout."""
-    # TODO: read -> validate -> convert -> count -> aggregate -> format -> print
-    #reading file from the csv
+    #TODO: read -> validate -> convert -> count -> aggregate -> format -> print
     rows = read_orders('data/orders_sample.csv')
-    #printing the count of rows for check
-    print(len(rows))
+    validate_rows(rows)
+    print(rows)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
