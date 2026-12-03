@@ -34,27 +34,27 @@ def validate_rows(rows):
         chars all digits (isdigit on the string with the dot removed); non-empty.
       - status: one of paid / pending / refunded.
       - created_at: YYYY-MM-DD (4-2-2 digits, '-' at the 5th and 8th chars), non-empty.
-    TODO: loop the rows, apply the three checks, set row['Valid'].
     """
     for row in rows:
         amount_ok = row['amount'].replace('.','').isdigit() and not row['amount'].startswith('.') and not row['amount'].endswith('.') and row['amount'].count('.') <= 1 
         status_ok = row['status'] == 'paid' or row['status'] =='pending' or row['status'] =='refunded'
-        date_ok = row['created_at'].replace('-','').isdigit() and row['created_at'][4] == '-' and row['created_at'][7] == '-'
+        date_ok = len(row['created_at']) == 10 and row['created_at'].replace('-','').isdigit() and row['created_at'][4] == '-' and row['created_at'][7] == '-'
         row['Valid'] = amount_ok and status_ok and date_ok
     return rows
 
  
-
-
 def convert_amounts(rows):
     """Convert amount strings to Decimal for VALID rows only.
 
     Input:  list[dict] — rows with 'Valid' flags
     Output: list[dict] — valid rows now hold row['amount'] as a Decimal
-    TODO: convert only rows where Valid is True (Decimal(...)); leave the rest.
     """
-    #TODO: implement (Decimal)
-    pass
+    for row in rows:
+        if row['Valid'] == True:
+            row['amount'] = Decimal(row['amount'])
+        else:
+            row['amount']
+    return rows
 
 
 def count_malformed(rows):
@@ -62,10 +62,13 @@ def count_malformed(rows):
 
     Input:  list[dict] — rows with 'Valid' flags
     Output: int — number of rows where Valid is False
-    TODO: count the False flags.
     """
-    #TODO: implement
-    pass
+    i = 0
+    for row in rows:   
+        if row['Valid'] == False:
+            i+=1
+    return i
+    
 
 
 def aggregate_daily(rows):
@@ -100,7 +103,8 @@ def main():
     #TODO: read -> validate -> convert -> count -> aggregate -> format -> print
     rows = read_orders('data/orders_sample.csv')
     validate_rows(rows)
-    print(rows)
+    convert_amounts(rows)
+    count_malformed(rows)
 
 
 if __name__ == '__main__':
