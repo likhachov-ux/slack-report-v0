@@ -50,10 +50,8 @@ def convert_amounts(rows):
     Output: list[dict] — valid rows now hold row['amount'] as a Decimal
     """
     for row in rows:
-        if row['Valid'] == True:
+        if row['Valid']:
             row['amount'] = Decimal(row['amount'])
-        else:
-            row['amount']
     return rows
 
 
@@ -102,9 +100,9 @@ def main():
     """Orchestrate the pipeline and print the report to stdout."""
     #TODO: read -> validate -> convert -> count -> aggregate -> format -> print
     rows = read_orders('data/orders_sample.csv')
-    validate_rows(rows)
-    convert_amounts(rows)
-    count_malformed(rows)
+    rows = validate_rows(rows)
+    rows = convert_amounts(rows)
+    malformed_count = count_malformed(rows)
 
 
 if __name__ == '__main__':
