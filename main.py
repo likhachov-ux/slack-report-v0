@@ -36,9 +36,22 @@ def validate_rows(rows):
       - created_at: YYYY-MM-DD (4-2-2 digits, '-' at the 5th and 8th chars), non-empty.
     """
     for row in rows:
-        amount_ok = row['amount'].replace('.','').isdigit() and not row['amount'].startswith('.') and not row['amount'].endswith('.') and row['amount'].count('.') <= 1 
-        status_ok = row['status'] == 'paid' or row['status'] =='pending' or row['status'] =='refunded'
-        date_ok = len(row['created_at']) == 10 and row['created_at'].replace('-','').isdigit() and row['created_at'][4] == '-' and row['created_at'][7] == '-'
+        amount = row['amount']
+        status = row['status']
+        date = row['created_at']
+        amount_ok = (
+            amount.replace('.','').isdigit() 
+            and not amount.startswith('.') 
+            and not amount.endswith('.') 
+            and amount.count('.') <= 1
+        )
+        status_ok =  status in ('paid', 'pending', 'refunded')
+        date_ok = (
+            len(date) == 10 
+            and date.replace('-','').isdigit() 
+            and date[4] == '-' 
+            and date[7] == '-'
+        )
         row['Valid'] = amount_ok and status_ok and date_ok
     return rows
 
@@ -63,7 +76,7 @@ def count_malformed(rows):
     """
     i = 0
     for row in rows:   
-        if row['Valid'] == False:
+        if not row['Valid']:
             i+=1
     return i
     
