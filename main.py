@@ -92,7 +92,21 @@ def aggregate_daily(rows):
           and sum amounts per day; sort by date. (Think: dict keyed by date.)
     """
     #TODO: implement (dict grouping)
-    pass
+    groups = {}
+    for row in rows:
+        if row['Valid'] and row['status'] == 'paid':
+            key = row['created_at']
+            if key not in groups:
+                groups[key] = {'count': 0, 'total': Decimal('0')}
+            groups[key]['count'] += 1
+            groups[key]['total'] += row['amount']
+
+    sorted_dates = sorted(groups)
+    records = []
+    for date in sorted_dates:
+        records.append({'date': date, 'count': groups[date]['count'], 'total' : groups[date]['total']})
+    return records
+
 
 
 def format_report(daily, malformed_count):
@@ -116,6 +130,8 @@ def main():
     rows = validate_rows(rows)
     rows = convert_amounts(rows)
     malformed_count = count_malformed(rows)
+    daily = aggregate_daily(rows)
+    print(daily)
 
 
 if __name__ == '__main__':
