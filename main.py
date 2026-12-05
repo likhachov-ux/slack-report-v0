@@ -88,10 +88,7 @@ def aggregate_daily(rows):
     Input:  list[dict] — rows with 'Valid' flags and Decimal amounts
     Output: per-day records sorted by date ascending; each record holds the
             date, the count of paid orders, and the sum of their amounts.
-    TODO: filter status == 'paid' AND Valid; group by created_at; count orders
-          and sum amounts per day; sort by date. (Think: dict keyed by date.)
     """
-    #TODO: implement (dict grouping)
     groups = {}
     for row in rows:
         if row['Valid'] and row['status'] == 'paid':
@@ -104,7 +101,11 @@ def aggregate_daily(rows):
     sorted_dates = sorted(groups)
     records = []
     for date in sorted_dates:
-        records.append({'date': date, 'count': groups[date]['count'], 'total' : groups[date]['total']})
+        records.append(
+            {'date': date, 
+            'count': groups[date]['count'], 
+            'total' : groups[date]['total']}
+            )
     return records
 
 
