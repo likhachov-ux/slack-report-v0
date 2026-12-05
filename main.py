@@ -81,7 +81,6 @@ def count_malformed(rows):
     return i
     
 
-
 def aggregate_daily(rows):
     """Aggregate PAID, VALID orders per day.
 
@@ -109,29 +108,30 @@ def aggregate_daily(rows):
     return records
 
 
-
 def format_report(daily, malformed_count):
     """Build the full Slack-style message text.
 
     Input:  daily — sorted per-day records from aggregate_daily
             malformed_count (int) — from count_malformed
     Output: str — header (date range) + one line per day + footer (skipped count)
-    TODO: header 'Daily paid orders summary (first .. last)';
-          per-day 'YYYY-MM-DD — N paid orders, $SUM';
-          footer 'Skipped malformed rows: N'. Format money to 2 decimals.
     """
-    first_date = daily[0]['date']
-    last_date = daily[-1]['date']
-    header = f'Daily paid orders summary ({first_date} .. {last_date})'
-    footer = f'Skipped malformed rows: {malformed_count}'
-    records = []
-    for item in daily:
-        records.append(f'{item['date']} - {item['count']} paid orders, {item['total']:.2f};')
-    body = "\n".join(records)
-    message = f'{header}: \n {body} \n {footer}'
+    if daily:
+        first_date = daily[0]['date']
+        last_date = daily[-1]['date']
+        header = f"Daily paid orders summary ({first_date}..{last_date})"
+        footer = f"Skipped malformed rows: {malformed_count}"
+        lines = []
+        for item in daily:
+            lines.append(f"{item['date']} — {item['count']} paid orders, ${item['total']:.2f}")
+        body = "\n".join(lines)
+        message = f"{header}\n{body}\n{footer}"
+    else:
+        footer = f"Skipped malformed rows: {malformed_count}"
+        message = f"There are no paid orders for the period\n{footer}"
     return message
-    
 
+
+    
 
 def main():
     """Orchestrate the pipeline and print the report to stdout."""
