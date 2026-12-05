@@ -102,9 +102,9 @@ def aggregate_daily(rows):
     records = []
     for date in sorted_dates:
         records.append(
-            {'date': date, 
-            'count': groups[date]['count'], 
-            'total' : groups[date]['total']}
+            {'date': date,
+            'count': groups[date]['count'],
+            'total': groups[date]['total']}
             )
     return records
 
@@ -120,19 +120,28 @@ def format_report(daily, malformed_count):
           per-day 'YYYY-MM-DD — N paid orders, $SUM';
           footer 'Skipped malformed rows: N'. Format money to 2 decimals.
     """
-    #TODO: implement
-    pass
+    first_date = daily[0]['date']
+    last_date = daily[-1]['date']
+    header = f'Daily paid orders summary ({first_date} .. {last_date})'
+    footer = f'Skipped malformed rows: {malformed_count}'
+    records = []
+    for item in daily:
+        records.append(f'{item['date']} - {item['count']} paid orders, {item['total']:.2f};')
+    body = "\n".join(records)
+    message = f'{header}: \n {body} \n {footer}'
+    return message
+    
 
 
 def main():
     """Orchestrate the pipeline and print the report to stdout."""
-    #TODO: read -> validate -> convert -> count -> aggregate -> format -> print
     rows = read_orders('data/orders_sample.csv')
     rows = validate_rows(rows)
     rows = convert_amounts(rows)
     malformed_count = count_malformed(rows)
     daily = aggregate_daily(rows)
-    print(daily)
+    report = format_report(daily, malformed_count)
+    print(report)
 
 
 if __name__ == '__main__':
