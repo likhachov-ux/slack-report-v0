@@ -115,18 +115,17 @@ def format_report(daily, malformed_count):
             malformed_count (int) — from count_malformed
     Output: str — header (date range) + one line per day + footer (skipped count)
     """
+    footer = f"Skipped malformed rows: {malformed_count}"
     if daily:
         first_date = daily[0]['date']
         last_date = daily[-1]['date']
         header = f"Daily paid orders summary ({first_date}..{last_date})"
-        footer = f"Skipped malformed rows: {malformed_count}"
         lines = []
         for item in daily:
             lines.append(f"{item['date']} — {item['count']} paid orders, ${item['total']:.2f}")
         body = "\n".join(lines)
         message = f"{header}\n{body}\n{footer}"
     else:
-        footer = f"Skipped malformed rows: {malformed_count}"
         message = f"There are no paid orders for the period\n{footer}"
     return message
 
