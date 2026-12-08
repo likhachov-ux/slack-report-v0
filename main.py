@@ -20,8 +20,13 @@ def read_orders(csv_path):
     with open(csv_path, newline='', encoding='utf-8') as csvfile:
         reader = csv.DictReader(csvfile)
         rows = list(reader)
+        fieldnames = reader.fieldnames
+        required_fields = {'created_at', 'amount', 'status'}
+        if fieldnames:
+            if not required_fields.issubset(fieldnames):
+                missing_fields = required_fields.difference(fieldnames)
+                raise ValueError(f"{missing_fields} fields are missing in the provided csv file. Please, check!")
     return rows
-    
 
 
 def validate_rows(rows):
@@ -40,16 +45,21 @@ def validate_rows(rows):
         status = row['status']
         date = row['created_at']
         amount_ok = (
-            amount.replace('.','').isdigit() 
-            and not amount.startswith('.') 
-            and not amount.endswith('.') 
+            isinstance(amount, str)
+            and amount.replace('.','').isdigit()
+            and not amount.startswith('.')
+            and not amount.endswith('.')
             and amount.count('.') <= 1
         )
-        status_ok =  status in ('paid', 'pending', 'refunded')
+        status_ok =  (
+            isinstance(status, str) 
+            and status in ('paid', 'pending', 'refunded')
+        )
         date_ok = (
-            len(date) == 10 
-            and date.replace('-','').isdigit() 
-            and date[4] == '-' 
+            isinstance(date, str)
+            and len(date) == 10
+            and date.replace('-','').isdigit()
+            and date[4] == '-'
             and date[7] == '-'
         )
         row['Valid'] = amount_ok and status_ok and date_ok
